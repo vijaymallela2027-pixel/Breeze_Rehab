@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,14 +24,12 @@
             font-family: Arial, sans-serif;
         }
 
-        /* START SCREEN */
-
         #startScreen {
             position: fixed;
             inset: 0;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             background: #000;
             z-index: 10;
         }
@@ -47,12 +44,6 @@
             font-weight: bold;
             cursor: pointer;
         }
-
-        #startButton:active {
-            transform: scale(0.95);
-        }
-
-        /* VIDEO CONTAINER */
 
         #videoContainer {
             position: fixed;
@@ -71,18 +62,16 @@
             border: none;
         }
 
-        /* RESTART BUTTON */
-
         #restartButton {
             position: fixed;
             top: 20px;
             left: 20px;
             z-index: 30;
             padding: 12px 18px;
-            border: none;
-            border-radius: 8px;
             background: rgba(255,255,255,0.9);
             color: #000;
+            border: none;
+            border-radius: 8px;
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
@@ -97,22 +86,16 @@
     <!-- START SCREEN -->
 
     <div id="startScreen">
-
         <button id="startButton" onclick="startVideo()">
             ▶ START VIDEO
         </button>
-
     </div>
 
-
-    <!-- VIDEO SCREEN -->
+    <!-- VIDEO PLAYER -->
 
     <div id="videoContainer">
-
         <div id="player"></div>
-
     </div>
-
 
     <!-- RESTART BUTTON -->
 
@@ -121,7 +104,7 @@
     </button>
 
 
-    <!-- YOUTUBE API -->
+    <!-- YOUTUBE IFRAME API -->
 
     <script src="https://www.youtube.com/iframe_api"></script>
 
@@ -130,11 +113,60 @@
         let player = null;
         let apiReady = false;
         let playerReady = false;
+        let videoStarted = false;
 
-        // YOUTUBE API INITIALIZATION
+        // YOUTUBE API READY
 
         function onYouTubeIframeAPIReady() {
             apiReady = true;
+        }
+
+
+        // FULL SCREEN
+
+        function enterFullscreen() {
+
+            const container =
+                document.getElementById("videoContainer");
+
+            if (!document.fullscreenElement &&
+                container.requestFullscreen) {
+
+                container.requestFullscreen().catch(() => {});
+
+            } else if (container.webkitRequestFullscreen) {
+
+                container.webkitRequestFullscreen();
+
+            }
+        }
+
+
+        // PLAY FROM ABSOLUTE BEGINNING
+
+        function playFromBeginning() {
+
+            if (!player || !playerReady) return;
+
+            player.unMute();
+            player.setVolume(100);
+
+            // Stop previous playback
+            player.stopVideo();
+
+            // Explicitly seek to zero
+            player.seekTo(0, true);
+
+            // Start playback after reset
+            setTimeout(function() {
+
+                player.unMute();
+                player.setVolume(100);
+                player.seekTo(0, true);
+                player.playVideo();
+
+            }, 400);
+
         }
 
 
@@ -153,22 +185,18 @@
 
             document.getElementById("restartButton").style.display = "block";
 
-            // Request full screen from user interaction
-
             enterFullscreen();
-
-            // If player already exists, restart from zero
 
             if (player && playerReady) {
 
-                restartVideo();
+                playFromBeginning();
 
                 return;
             }
 
-            // Create YouTube player
+            if (!videoStarted) {
 
-            if (!player) {
+                videoStarted = true;
 
                 player = new YT.Player("player", {
 
@@ -178,14 +206,11 @@
                     videoId: "y11EtRSZpVw",
 
                     playerVars: {
-
                         autoplay: 1,
-                        start: 0,
                         controls: 1,
                         rel: 0,
                         playsinline: 0,
                         origin: window.location.origin
-
                     },
 
                     events: {
@@ -194,13 +219,8 @@
 
                             playerReady = true;
 
-                            event.target.seekTo(0, true);
-
-                            event.target.unMute();
-
-                            event.target.setVolume(100);
-
-                            event.target.playVideo();
+                            // Start from 00:00
+                            playFromBeginning();
 
                         },
 
@@ -209,7 +229,6 @@
                             if (event.data === YT.PlayerState.PLAYING) {
 
                                 player.unMute();
-
                                 player.setVolume(100);
 
                             }
@@ -238,38 +257,15 @@
         }
 
 
-        // RESTART VIDEO FROM BEGINNING
+        // RESTART VIDEO
 
         function restartVideo() {
 
             if (player && playerReady) {
 
-                player.unMute();
-
-                player.setVolume(100);
-
-                player.seekTo(0, true);
-
-                player.playVideo();
+                playFromBeginning();
 
                 enterFullscreen();
-
-            }
-
-        }
-
-
-        // FULL SCREEN FUNCTION
-
-        function enterFullscreen() {
-
-            const container =
-                document.getElementById("videoContainer");
-
-            if (!document.fullscreenElement &&
-                container.requestFullscreen) {
-
-                container.requestFullscreen().catch(() => {});
 
             }
 
