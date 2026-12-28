@@ -1,192 +1,281 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#000000">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#000000">
 
-<title>Watch Video</title>
+    <title>Watch Video</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-html, body {
-    width: 100%;
-    height: 100%;
-    background: #000;
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-}
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
 
-#startScreen {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000;
-    z-index: 10;
-}
+        /* START SCREEN */
 
-#startButton {
-    padding: 20px 40px;
-    background: white;
-    color: black;
-    border: none;
-    border-radius: 50px;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        #startScreen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            z-index: 10;
+        }
 
-#videoContainer {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background: black;
-    display: none;
-}
+        #startButton {
+            padding: 20px 42px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
-#player {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-}
+        #startButton:active {
+            transform: scale(0.95);
+        }
 
-#fullscreenButton {
-    position: fixed;
-    bottom: 20px;
-    right: 15px;
-    z-index: 20;
-    padding: 12px 18px;
-    border: none;
-    border-radius: 8px;
-    background: white;
-    color: black;
-    font-weight: bold;
-    display: none;
-}
-</style>
+        /* VIDEO CONTAINER */
+
+        #videoContainer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+        }
+
+        #player {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* RESTART BUTTON */
+
+        #restartButton {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 30;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.9);
+            color: #000;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+
+    </style>
 </head>
 
 <body>
 
-<div id="startScreen">
-    <button id="startButton" onclick="startVideo()">
-        ▶ START VIDEO
+    <!-- START SCREEN -->
+
+    <div id="startScreen">
+
+        <button id="startButton" onclick="startVideo()">
+            ▶ START VIDEO
+        </button>
+
+    </div>
+
+
+    <!-- VIDEO SCREEN -->
+
+    <div id="videoContainer">
+
+        <div id="player"></div>
+
+    </div>
+
+
+    <!-- RESTART BUTTON -->
+
+    <button id="restartButton" onclick="restartVideo()">
+        ↻ RESTART VIDEO
     </button>
-</div>
 
-<div id="videoContainer">
-    <div id="player"></div>
-</div>
 
-<button id="fullscreenButton" onclick="enterFullscreen()">
-    ⛶ FULL SCREEN
-</button>
+    <!-- YOUTUBE API -->
 
-<script src="https://www.youtube.com/iframe_api"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
 
-<script>
-let player;
-let apiReady = false;
-let started = false;
+    <script>
 
-function onYouTubeIframeAPIReady() {
-    apiReady = true;
-}
+        let player = null;
+        let apiReady = false;
+        let playerReady = false;
 
-function startVideo() {
+        // YOUTUBE API INITIALIZATION
 
-    if (started) return;
+        function onYouTubeIframeAPIReady() {
+            apiReady = true;
+        }
 
-    if (!apiReady) {
-        alert("Please wait and tap START VIDEO again.");
-        return;
-    }
 
-    started = true;
+        // START VIDEO
 
-    const container =
-        document.getElementById("videoContainer");
+        function startVideo() {
 
-    document.getElementById("startScreen").style.display = "none";
-    container.style.display = "block";
+            if (!apiReady) {
+                alert("Please wait a moment and try again.");
+                return;
+            }
 
-    // Create player after the user's click
-    player = new YT.Player("player", {
+            document.getElementById("startScreen").style.display = "none";
 
-        width: "100%",
-        height: "100%",
+            document.getElementById("videoContainer").style.display = "block";
 
-        videoId: "y11EtRSZpVw",
+            document.getElementById("restartButton").style.display = "block";
 
-        playerVars: {
-            autoplay: 1,
-            start: 9,
-            controls: 1,
-            rel: 0,
-            playsinline: 0,
-            origin: window.location.origin
-        },
+            // Request full screen from user interaction
 
-        events: {
+            enterFullscreen();
 
-            onReady: function(event) {
+            // If player already exists, restart from zero
 
-                event.target.unMute();
-                event.target.setVolume(100);
-                event.target.playVideo();
+            if (player && playerReady) {
 
-                document.getElementById(
-                    "fullscreenButton"
-                ).style.display = "block";
+                restartVideo();
 
-            },
+                return;
+            }
 
-            onStateChange: function(event) {
+            // Create YouTube player
 
-                if (event.data === YT.PlayerState.PLAYING) {
-                    player.unMute();
-                    player.setVolume(100);
-                }
+            if (!player) {
 
-            },
+                player = new YT.Player("player", {
 
-            onError: function(event) {
-                console.error("YouTube Player Error:", event.data);
-                alert("YouTube playback error: " + event.data);
+                    width: "100%",
+                    height: "100%",
+
+                    videoId: "y11EtRSZpVw",
+
+                    playerVars: {
+
+                        autoplay: 1,
+                        start: 0,
+                        controls: 1,
+                        rel: 0,
+                        playsinline: 0,
+                        origin: window.location.origin
+
+                    },
+
+                    events: {
+
+                        onReady: function(event) {
+
+                            playerReady = true;
+
+                            event.target.seekTo(0, true);
+
+                            event.target.unMute();
+
+                            event.target.setVolume(100);
+
+                            event.target.playVideo();
+
+                        },
+
+                        onStateChange: function(event) {
+
+                            if (event.data === YT.PlayerState.PLAYING) {
+
+                                player.unMute();
+
+                                player.setVolume(100);
+
+                            }
+
+                        },
+
+                        onError: function(event) {
+
+                            console.error(
+                                "YouTube Error:",
+                                event.data
+                            );
+
+                            alert(
+                                "YouTube playback error: " + event.data
+                            );
+
+                        }
+
+                    }
+
+                });
+
             }
 
         }
-    });
 
-    // Request fullscreen from the original user interaction
-    if (container.requestFullscreen) {
-        container.requestFullscreen().catch(() => {});
-    }
-}
 
-function enterFullscreen() {
+        // RESTART VIDEO FROM BEGINNING
 
-    const container =
-        document.getElementById("videoContainer");
+        function restartVideo() {
 
-    if (container.requestFullscreen) {
-        container.requestFullscreen().catch(() => {});
-    }
+            if (player && playerReady) {
 
-}
-</script>
+                player.unMute();
+
+                player.setVolume(100);
+
+                player.seekTo(0, true);
+
+                player.playVideo();
+
+                enterFullscreen();
+
+            }
+
+        }
+
+
+        // FULL SCREEN FUNCTION
+
+        function enterFullscreen() {
+
+            const container =
+                document.getElementById("videoContainer");
+
+            if (!document.fullscreenElement &&
+                container.requestFullscreen) {
+
+                container.requestFullscreen().catch(() => {});
+
+            }
+
+        }
+
+    </script>
 
 </body>
 </html>
