@@ -112,6 +112,17 @@ function startVideo() {
                 event.target.playVideo();
             }
         }
+onReady: function(event) {
+    event.target.unMute();
+    event.target.setVolume(100);
+    event.target.playVideo();
+
+    const container = document.getElementById("videoContainer");
+
+    if (container.requestFullscreen) {
+        container.requestFullscreen().catch(() => {});
+    }
+}
     });
 }
 </script>
