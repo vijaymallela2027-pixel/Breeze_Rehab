@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Video</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+#player {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+#fullscreen {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99;
+  padding: 12px 18px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="videoBox" style="position:fixed;inset:0;">
+  <iframe
+    id="player"
+    src="https://www.youtube.com/embed/y11EtRSZpVw?start=9&autoplay=1&mute=1&controls=1&rel=0&playsinline=1"
+    title="YouTube Video"
+    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+</div>
+
+<button id="fullscreen" onclick="enterFullscreen()">
+  ⛶ Full Screen
+</button>
+
+<script>
+function enterFullscreen() {
+  var box = document.getElementById("videoBox");
+
+  if (box.requestFullscreen) {
+    box.requestFullscreen();
+  } else if (box.webkitRequestFullscreen) {
+    box.webkitRequestFullscreen();
+  }
+}
+</script>
+
+</body>
+</html>
