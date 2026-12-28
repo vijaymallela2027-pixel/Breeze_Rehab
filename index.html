@@ -2,130 +2,253 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
 
-<title>Watch Video</title>
+    <title>Watch Video</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-body {
-    background: #000;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
-}
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
 
-#startScreen {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000;
-    z-index: 10;
-}
+        /* Start Screen */
 
-#startButton {
-    padding: 20px 38px;
-    border: none;
-    border-radius: 50px;
-    background: #fff;
-    color: #000;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        #startScreen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            z-index: 10;
+        }
 
-#videoContainer {
-    position: fixed;
-    inset: 0;
-    background: #000;
-    display: none;
-}
+        #startButton {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 50px;
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255,255,255,0.25);
+        }
 
-#player {
-    width: 100%;
-    height: 100%;
-    border: none;
-}
-</style>
+        #startButton:active {
+            transform: scale(0.95);
+        }
+
+        /* Video Screen */
+
+        #videoContainer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+        }
+
+        #player {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Full Screen Button */
+
+        #fullscreenButton {
+            position: fixed;
+            right: 15px;
+            bottom: 20px;
+            z-index: 20;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.9);
+            color: #000;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+
+    </style>
 </head>
 
 <body>
 
-<div id="startScreen">
-    <button id="startButton" onclick="startVideo()">
-        ▶ START VIDEO
+    <!-- START SCREEN -->
+
+    <div id="startScreen">
+        <button id="startButton" onclick="startVideo()">
+            ▶ START VIDEO
+        </button>
+    </div>
+
+    <!-- VIDEO CONTAINER -->
+
+    <div id="videoContainer">
+
+        <div id="player"></div>
+
+    </div>
+
+    <!-- FULL SCREEN BUTTON -->
+
+    <button id="fullscreenButton" onclick="enterFullscreen()">
+        ⛶ FULL SCREEN
     </button>
-</div>
 
-<div id="videoContainer">
-    <div id="player"></div>
-</div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+    <!-- YOUTUBE API -->
 
-<script>
-let player;
-let apiReady = false;
-let started = false;
+    <script src="https://www.youtube.com/iframe_api"></script>
 
-function onYouTubeIframeAPIReady() {
-    apiReady = true;
-}
+    <script>
 
-function startVideo() {
-    if (started) return;
+        let player;
+        let apiReady = false;
+        let started = false;
 
-    if (!apiReady) {
-        alert("Please wait a moment and tap START VIDEO again.");
-        return;
-    }
+        // YouTube API Ready
 
-    started = true;
-
-    const container = document.getElementById("videoContainer");
-
-    document.getElementById("startScreen").style.display = "none";
-    container.style.display = "block";
-
-    player = new YT.Player("player", {
-        videoId: "y11EtRSZpVw",
-        playerVars: {
-            autoplay: 1,
-            start: 9,
-            controls: 1,
-            rel: 0,
-            playsinline: 0
-        },
-        events: {
-            onReady: function(event) {
-                container.requestFullscreen?.().catch(() => {});
-                event.target.unMute();
-                event.target.setVolume(100);
-                event.target.playVideo();
-            }
+        function onYouTubeIframeAPIReady() {
+            apiReady = true;
         }
-onReady: function(event) {
-    event.target.unMute();
-    event.target.setVolume(100);
-    event.target.playVideo();
 
-    const container = document.getElementById("videoContainer");
 
-    if (container.requestFullscreen) {
-        container.requestFullscreen().catch(() => {});
-    }
-}
-    });
-}
-</script>
+        // Start Video
+
+        function startVideo() {
+
+            if (started) return;
+
+            if (!apiReady) {
+                alert("Please wait a moment and try again.");
+                return;
+            }
+
+            started = true;
+
+            const startScreen =
+                document.getElementById("startScreen");
+
+            const videoContainer =
+                document.getElementById("videoContainer");
+
+            const fullscreenButton =
+                document.getElementById("fullscreenButton");
+
+            // Hide start screen
+
+            startScreen.style.display = "none";
+
+            // Display video
+
+            videoContainer.style.display = "block";
+
+            // Request fullscreen during user interaction
+
+            if (videoContainer.requestFullscreen) {
+                videoContainer.requestFullscreen()
+                    .catch(() => {});
+            } else if (videoContainer.webkitRequestFullscreen) {
+                videoContainer.webkitRequestFullscreen();
+            }
+
+            // Create YouTube Player
+
+            player = new YT.Player("player", {
+
+                videoId: "y11EtRSZpVw",
+
+                playerVars: {
+                    autoplay: 1,
+                    start: 9,
+                    controls: 1,
+                    rel: 0,
+                    playsinline: 0,
+                    enablejsapi: 1
+                },
+
+                events: {
+
+                    onReady: function(event) {
+
+                        // Enable audio
+
+                        event.target.unMute();
+
+                        // Set YouTube volume to maximum
+
+                        event.target.setVolume(100);
+
+                        // Start video
+
+                        event.target.playVideo();
+
+                        // Show fullscreen option
+
+                        fullscreenButton.style.display = "block";
+
+                    },
+
+                    onStateChange: function(event) {
+
+                        // Keep volume at 100%
+
+                        if (event.data === YT.PlayerState.PLAYING) {
+
+                            player.unMute();
+                            player.setVolume(100);
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        // Fullscreen Function
+
+        function enterFullscreen() {
+
+            const videoContainer =
+                document.getElementById("videoContainer");
+
+            if (videoContainer.requestFullscreen) {
+
+                videoContainer.requestFullscreen()
+                    .catch(() => {});
+
+            } else if (videoContainer.webkitRequestFullscreen) {
+
+                videoContainer.webkitRequestFullscreen();
+
+            }
+
+        }
+
+    </script>
 
 </body>
 </html>
